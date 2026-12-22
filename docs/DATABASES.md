@@ -107,7 +107,7 @@ Database for about 98% of addresses. Use a current Security Database file for re
 
 - Typical: `[location, asn, security]`, or every file of a combined product.
 - Order matters only where databases overlap. `organization_name` prefers the company name and falls back
-  to the ASN organisation in whichever database comes first; put `db-ip-company.mmdb` first if the company
+  to the ASN organization in whichever database comes first; put `db-ip-company.mmdb` first if the company
   name should win.
 - The Security Database alone is enough for a policy without headers (`headers.preset: none`).
 - The Residential Proxy and Hosting databases flag addresses by presence: a record means

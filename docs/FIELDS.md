@@ -123,7 +123,7 @@ in `standard`, which is contained in `full`). "custom only" fields must be mappe
 
 | Field | Header | Type | Smallest preset | Source |
 |---|---|---|---|---|
-| `ip` | `X-IPGeo-IP` | text | full | the client address Kong determined (`kong.client.get_forwarded_ip()`), IPv4-mapped IPv6 normalised to IPv4 |
+| `ip` | `X-IPGeo-IP` | text | full | the client address Kong determined (`kong.client.get_forwarded_ip()`), IPv4-mapped IPv6 normalized to IPv4 |
 
 ## Presets
 

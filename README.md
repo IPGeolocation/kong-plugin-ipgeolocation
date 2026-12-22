@@ -23,7 +23,7 @@ plugins:
 
 **Jump to:** [Installation](#installation) | [Quick start](#quick-start) | [Databases](#getting-the-databases) | [Configuration](#configuration-reference) | [Headers](#request-headers) | [Security policy](#security-policy) | [Client IP](#client-ip-selection) | [Updates](#keeping-databases-up-to-date) | [Troubleshooting](#troubleshooting) | [FAQ](#frequently-asked-questions)
 
-## Why use this plugin
+## Why Use This Plugin
 
 Most Kong geolocation setups either call a remote API on every request or need a custom Kong build with a GeoIP library compiled in. This plugin ships as plain Lua, loads IPGeolocation.io databases once per worker, and answers each lookup locally in microseconds ([benchmarks](#performance-and-memory)).
 
@@ -35,7 +35,7 @@ Most Kong geolocation setups either call a remote API on every request or need a
 - Kong native. Global, Service and Route scopes, DB-less, PostgreSQL and hybrid mode, `KongPlugin` and `KongClusterPlugin`.
 - The same field names, header names and presets as the IPGeolocation.io [Nginx module](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module) and [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation), so a backend sees the same headers whichever gateway sits in front of it.
 
-## How it works
+## How It Works
 
 You list one or more `.mmdb` files under [`databases`](#configuration-reference). Kong opens each file in every worker when the configuration loads, then for every request the plugin:
 
@@ -77,7 +77,7 @@ cd kong-plugin-ipgeolocation
 luarocks make kong-plugin-ipgeolocation-0.2.0-1.rockspec
 ```
 
-### Install in a Docker image
+### Install in a Docker Image
 
 Build an image with the plugin baked in from [`examples/docker/Dockerfile`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/docker/Dockerfile):
 
@@ -97,7 +97,7 @@ kubectl create configmap kong-plugin-ipgeolocation -n kong --from-file=kong/plug
 
 [`examples/kubernetes`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/tree/main/examples/kubernetes) has Helm values with a database volume, an init container and an updater sidecar, plus `KongPlugin` and `KongClusterPlugin` resources and an annotated Ingress.
 
-### Enable the plugin
+### Enable the Plugin
 
 Add the plugin to `kong.conf` and restart Kong:
 
@@ -107,11 +107,11 @@ plugins = bundled,ipgeolocation
 
 Or set `KONG_PLUGINS=bundled,ipgeolocation` in the environment.
 
-## Quick start
+## Quick Start
 
 These examples use DB-less declarative configuration. The same settings work through the Admin API (`POST /plugins` with `name=ipgeolocation`) and as a Kubernetes `KongPlugin` resource.
 
-### Add geolocation headers for your backend
+### Add Geolocation Headers for Your Backend
 
 ```yaml
 _format_version: "3.0"
@@ -147,7 +147,7 @@ X-IPGeo-ASN: AS64500
 X-IPGeo-Organization-Name: Example Telecom PK
 ```
 
-### Block countries in Kong
+### Block Countries in Kong
 
 Serve a service only in Germany, Austria and Switzerland, and answer everyone else with `451`:
 
@@ -165,7 +165,7 @@ plugins:
         message: This service is not available in your region
 ```
 
-### Stop VPNs, proxies and attackers in front of a login page
+### Stop VPNs, Proxies and Attackers in Front of a Login Page
 
 ```yaml
 plugins:
@@ -185,7 +185,7 @@ plugins:
 
 A blocked client receives `403` with Kong's standard error body (`{"message":"Access denied","request_id":"..."}`) and never reaches the service. The reason is logged but never sent to the client.
 
-### Run Kong behind a load balancer
+### Run Kong behind a Load Balancer
 
 If Kong sits behind a load balancer at `10.0.0.0/8`, tell Kong to trust it so the plugin looks up the visitor and not the load balancer:
 
@@ -197,9 +197,9 @@ real_ip_recursive = on
 
 [`examples/kong.yml`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/kong.yml) is a larger example with per-country routing, rate limiting per country, a dry-run rollout and logging.
 
-## Getting the databases
+## Getting the Databases
 
-Download the `.mmdb` files from your [IPGeolocation.io account](https://app.ipgeolocation.io/signup) and point [`databases`](#configuration-reference) at them. Each database has a static download link that never changes, so the same link serves the first download and every update. The link contains your API key, so keep it in a secret and out of your Kong configuration.
+Download the `.mmdb` files from your [IPGeolocation.io dashboard](https://app.ipgeolocation.io/) and point [`databases`](#configuration-reference) at them. Each database has a static download link that never changes, so the same link serves the first download and every update. The link contains your API key, so keep it in a secret and out of your Kong configuration.
 
 | Database | File | What it adds |
 | --- | --- | --- |
@@ -220,7 +220,7 @@ Load only what you need. Fields from a database you did not load stay empty, so 
 > [!TIP]
 > You can evaluate the plugin before buying anything. IPGeolocation.io offers sample databases that are real MMDB files covering part of the address space, so you can work through the whole [Quick start](#quick-start) with them. To read a file directly, use [mmdbio](https://github.com/IPGeolocation/mmdbio).
 
-## Configuration reference
+## Configuration Reference
 
 The plugin can be applied globally, to a Service or to a Route. It cannot be scoped to a Consumer, because it runs before authentication, when the consumer is not known yet. Supported protocols are `http`, `https`, `grpc` and `grpcs`.
 
@@ -281,7 +281,7 @@ The plugin can be applied globally, to a Service or to a Route. It cannot be sco
 
 Validation rejects relative paths, `..` segments, refresh intervals between 1 and 59 seconds, unknown presets and fields, invalid header names, headers the plugin must not set (`Host`, `Content-Length`, `Authorization`, `Cookie` and other hop-by-hop or framing headers), malformed country codes, continents, ASNs and CIDRs, combined allow and block lists, and status codes outside 400 to 599.
 
-## Request headers
+## Request Headers
 
 Header names are `X-IPGeo-` followed by the field name in title case, with common acronyms in capitals. `country_code` becomes `X-IPGeo-Country-Code`, `is_vpn` becomes `X-IPGeo-Is-VPN` and `asn` becomes `X-IPGeo-ASN`. These are the headers the Kong plugin sets.
 
@@ -294,7 +294,7 @@ Header names are `X-IPGeo-` followed by the field name in title case, with commo
 
 `full` leaves out the ASN routing lists (`asn_routes`, `asn_peers`, `asn_upstreams`, `asn_downstreams`), which can hold thousands of entries. Map them with `headers.custom` if you need them. All 85 fields, their headers and the database paths they are read from are in [docs/FIELDS.md](docs/FIELDS.md).
 
-### How values are formatted
+### How Values Are Formatted
 
 - Missing data means no header. A field the databases do not have, or have as an empty string, is not sent, and a header is never sent with an empty value. An address without a record in the Security Database is not flagged, so its security headers are absent and not `false`.
 - Booleans are `true`/`false` or `1`/`0`, set by `headers.boolean_format`, whatever the database stores.
@@ -303,11 +303,11 @@ Header names are `X-IPGeo-` followed by the field name in title case, with commo
 - Lists are joined with `headers.list_separator`.
 - Control characters, including CR and LF, are removed, and values are capped at `headers.max_value_length`, so database content can never inject headers.
 
-### Spoofed header protection
+### Spoofed Header Protection
 
 Before it adds anything, the plugin removes every request header whose name starts with `X-IPGeo-`, in any letter case and also when written with underscores (`X_IPGeo_Country_Code`, which some backend frameworks treat as the same name). Headers mapped in `headers.custom` are removed the same way, and all request headers are examined however many the client sends. This happens on every request the plugin handles, including private and exempt clients. A client that sends `X-IPGeo-Country-Code: US` from Pakistan reaches the backend as `PK`.
 
-## Security policy
+## Security Policy
 
 Rules are evaluated in a fixed order, and the first rule that blocks decides:
 
@@ -331,7 +331,7 @@ Blocked requests receive `policy.status_code` with Kong's standard error body co
 > [!TIP]
 > Roll out a new policy with `dry_run: true` first. Nothing is blocked, requests that would be blocked carry `X-IPGeo-Dry-Run: <reason>` to the upstream, and Kong logs them at `notice` level. With `log_serialize: true` the decision also appears in your access logs, so you can measure the impact before you switch `dry_run` off.
 
-## Client IP selection
+## Client IP Selection
 
 The plugin looks up `kong.client.get_forwarded_ip()`, the client address after Kong's real IP processing. It never parses `X-Forwarded-For` itself. Configure Kong, not the plugin:
 
@@ -349,7 +349,7 @@ With `real_ip_recursive = on`, Kong walks `X-Forwarded-For` from the right and s
 
 When `trusted_ips` is not set, Kong ignores `X-Forwarded-For` and uses the TCP peer. Behind a load balancer that peer is usually a private address, which the plugin skips by default (`allow_private`), so no headers appear. To check which address is being looked up, map the pseudo field `ip` to a header: `headers.custom: { X-IPGeo-IP: ip }`.
 
-## Scopes, phases and routing
+## Scopes, Phases and Routing
 
 - Priority 2450. The plugin runs after `bot-detection` (2500) and before `cors` (2000), every authentication plugin and `ip-restriction` (990). Blocked requests never reach authentication or the upstream.
 - Precedence. As with every Kong plugin, a Route instance overrides a Service instance, which overrides the global instance, and only one instance runs per request.
@@ -374,7 +374,7 @@ plugins:
       headers: { preset: minimal }
 ```
 
-## Using the results in other plugins
+## Using the Results in Other Plugins
 
 Plugins that run later (lower priority) can read the headers and the shared context:
 
@@ -398,9 +398,9 @@ Treat it as read only. These combinations are covered by the end-to-end tests:
 
 Use `ip-restriction` for static address allow and deny lists. It runs after this plugin.
 
-## Real world examples
+## Real World Examples
 
-### Keep hosting providers and bots off a public API
+### Keep Hosting Providers and Bots Off a Public API
 
 Search engine crawlers stay allowed, and a partner range is exempt:
 
@@ -411,7 +411,7 @@ policy:
   exempt_ips: [198.51.100.0/24]
 ```
 
-### Rate limit each country separately
+### Rate Limit Each Country Separately
 
 ```yaml
 plugins:
@@ -426,7 +426,7 @@ plugins:
       header_name: X-IPGeo-Country-Code
 ```
 
-### Enrich access logs for analytics and fraud review
+### Enrich Access Logs for Analytics and Fraud Review
 
 ```yaml
 plugins:
@@ -445,7 +445,7 @@ plugins:
 
 Each log entry then has an `ipgeolocation` object with the country, city, ASN, threat score and VPN, proxy and Tor flags of the client. The object carries only the fields the plugin resolves for its headers and policy, so `preset: none` without a policy logs no fields.
 
-## Keeping databases up to date
+## Keeping Databases Up to Date
 
 IPGeolocation.io updates its databases daily. [`examples/updater/ipgeolocation-update.sh`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/updater/ipgeolocation-update.sh) downloads them, checks `checksum.txt`, optionally checks IPGeolocation.io's signature with their public key, validates each file and installs it. Give it the download links through the `IPGEO_URLS` environment variable from a secret. It never writes the links' query strings, which hold your API key, to its log.
 
@@ -459,7 +459,7 @@ There are two ways to make Kong use the new files:
 
 On Kubernetes, prefer storage local to the pod, such as an `emptyDir` filled by an init container and refreshed by a sidecar as in [`examples/kubernetes`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/tree/main/examples/kubernetes), or a rolling restart. Do not replace files on a network filesystem shared across nodes while Kong has them mapped, because a file replaced from another node can become a stale handle on the node that maps it.
 
-## Failure handling
+## Failure Handling
 
 | Situation | Behavior |
 |---|---|
@@ -474,7 +474,7 @@ On Kubernetes, prefer storage local to the pod, such as an `emptyDir` filled by 
 
 With `fail_open: false`, a request is blocked whenever the plugin cannot reach a decision, and the reason recorded is `IP intelligence unavailable`. Unavailability is logged at most once a minute per worker.
 
-## Performance and memory
+## Performance and Memory
 
 Measured on one vCPU of an Intel Xeon at 2.1 GHz with IPGeolocation.io's sample databases (search trees of up to 9.5 million nodes) and LuaJIT 2.1 in OpenResty. Database work alone:
 
@@ -519,65 +519,65 @@ Opening 305 MiB of databases added 1.2 MiB of resident memory. Pages are read on
 
 **`block_bot` lets Googlebot through.** This is by design. Crawlers are flagged as bots and as known good bots, and blocking them removes you from search results. Set `block_known_good_bots: true` if you really want them blocked.
 
-## Frequently asked questions
+## Frequently Asked Questions
 
 <details>
-<summary><strong>Does this plugin call the IPGeolocation.io API?</strong></summary>
+<summary><strong>Does This Plugin Call the IPGeolocation.io API?</strong></summary>
 No. It reads local `.mmdb` files and makes no outbound requests on the request path, so there are no API quotas and no per-request costs, and Kong keeps working if the network to IPGeolocation.io is down. Only the [updater](#keeping-databases-up-to-date) talks to IPGeolocation.io, to download new releases.
 </details>
 
 <details>
-<summary><strong>Which databases do I need?</strong></summary>
+<summary><strong>Which Databases Do I Need?</strong></summary>
 It depends on what you block or send to your backend. Country and city headers or geo-blocking need the IP Geolocation database, or the smaller Country database for country rules only. VPN, proxy, Tor, bot and threat score rules need the Security Database. ASN filtering needs IP to ASN, and ISP or company names need IP Company. You can load several together and the plugin [layers them](#how-it-works), so start with one and add more later without changing your rules. The full list is in [Getting the databases](#getting-the-databases).
 </details>
 
 <details>
-<summary><strong>How is this different from other Kong GeoIP plugins?</strong></summary>
+<summary><strong>How Is This Different from Other Kong GeoIP Plugins?</strong></summary>
 Most use `libmaxminddb` through FFI or need a custom Kong or OpenResty build with an nginx GeoIP module. This plugin has its own MMDB reader in pure LuaJIT, so it installs on a stock Kong with LuaRocks or a ConfigMap. It is built for IPGeolocation.io schemas, [layers multiple databases](#how-it-works), exposes [security and ASN data](#request-headers) as well as location, and can block on any of it.
 </details>
 
 <details>
-<summary><strong>Does it work with DB-less mode, PostgreSQL, hybrid mode and Kubernetes?</strong></summary>
+<summary><strong>Does It Work with DB-Less Mode, PostgreSQL, Hybrid Mode and Kubernetes?</strong></summary>
 Yes. The plugin is tested in DB-less mode and with PostgreSQL. In hybrid mode, install it on the control planes and the data planes, and put the database files on the data planes only. On Kubernetes, load it with a ConfigMap through the `kong/kong` Helm chart and configure it with `KongPlugin` or `KongClusterPlugin`. See [Installation](#installation).
 </details>
 
 <details>
-<summary><strong>Can I route requests by country?</strong></summary>
+<summary><strong>Can I Route Requests by Country?</strong></summary>
 Yes. Apply the plugin globally so it runs before Kong's router, then match routes on the `X-IPGeo-Country-Code` header. A client cannot steer routing with a fake header, because the plugin replaces it first. See [Scopes, phases and routing](#scopes-phases-and-routing).
 </details>
 
 <details>
-<summary><strong>Can clients fake the X-IPGeo headers?</strong></summary>
+<summary><strong>Can Clients Fake the X-IPGeo Headers?</strong></summary>
 No. The plugin removes every client-supplied header in the `X-IPGeo-` namespace, in any letter case and with underscores, before it adds its own. It also removes client copies of your custom header names. See [Spoofed header protection](#spoofed-header-protection).
 </details>
 
 <details>
-<summary><strong>Does it work behind Cloudflare, an AWS load balancer or another proxy?</strong></summary>
+<summary><strong>Does It Work behind Cloudflare, an AWS Load Balancer or Another Proxy?</strong></summary>
 Yes. Set Kong's `trusted_ips` to the proxy's addresses and `real_ip_header` to the header that carries the client address, such as `X-Forwarded-For` or `CF-Connecting-IP`. Without that, every visitor looks like your load balancer. See [Client IP selection](#client-ip-selection).
 </details>
 
 <details>
-<summary><strong>How much latency does it add?</strong></summary>
+<summary><strong>How Much Latency Does It Add?</strong></summary>
 About 15 µs of CPU per request for a security policy without headers, and about 33 µs with the `standard` preset across three databases. Cost grows with the number of headers and rules you use, not with the size of the database. The numbers and the benchmark setup are in [Performance and memory](#performance-and-memory).
 </details>
 
 <details>
-<summary><strong>How do I update the databases without restarting Kong?</strong></summary>
+<summary><strong>How Do I Update the Databases without Restarting Kong?</strong></summary>
 Set `database_refresh_interval` (for example `3600`) and have a scheduled job replace the files atomically. The plugin notices the change, validates the new file, swaps it in and keeps serving the old copy if the new one does not open. You can also run `kong reload` after each update. See [Keeping databases up to date](#keeping-databases-up-to-date).
 </details>
 
 <details>
-<summary><strong>What happens if a database is missing or broken?</strong></summary>
+<summary><strong>What Happens If a Database Is Missing or Broken?</strong></summary>
 Traffic keeps flowing by default. A missing database is retried every 30 seconds, a broken replacement never replaces the database in service, and requests follow `fail_open`, which allows them unless you set it to `false`. See [Failure handling](#failure-handling).
 </details>
 
 <details>
-<summary><strong>Does it support IPv6?</strong></summary>
+<summary><strong>Does It Support IPv6?</strong></summary>
 Yes. IPGeolocation.io databases cover both address families, and the plugin looks up whichever address Kong resolved for the client. Every rule and header works the same for IPv6, and IPv4-mapped addresses such as `::ffff:203.0.113.7` are looked up as IPv4.
 </details>
 
 <details>
-<summary><strong>Can I use the same databases with Nginx and Traefik?</strong></summary>
+<summary><strong>Can I Use the Same Databases with Nginx and Traefik?</strong></summary>
 Yes. The [Nginx module](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module) and the [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation) read the same files and use the same field names, header names and presets. The Kong plugin always strips the whole `X-IPGeo-` namespace, always takes the client address from Kong's trusted proxy handling, and leaves the long ASN routing lists out of the `full` preset. Dry run, exemptions, a configurable status code and message, and log integration are Kong additions.
 </details>
 
@@ -592,7 +592,7 @@ python3 spec/e2e/e2e.py          # a real Kong (kong and resty on PATH), end to 
 
 [docs/DEVELOPMENT.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/docs/DEVELOPMENT.md) covers the code layout, the test fixtures, the cross-check against `python-maxminddb`, benchmarks and the release process. Contributions are welcome, see [CONTRIBUTING.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/SECURITY.md), and read [docs/SECURITY_REVIEW.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/docs/SECURITY_REVIEW.md) for the threat model.
 
-## Related tools and links
+## Related Tools and Links
 
 IPGeolocation.io tools:
 
