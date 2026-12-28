@@ -238,7 +238,7 @@ The plugin can be applied globally, to a Service or to a Route. It cannot be sco
 | `headers.preset` | string | `minimal` | Headers to add: `none`, `minimal`, `standard` or `full`. See [Request headers](#request-headers). |
 | `headers.custom` | map | `{}` | Header name to field name, applied on top of the preset. Adds headers with any name (`X-Country: country_code`). An empty field name removes a header the preset added (`X-IPGeo-Latitude: ""`). Client-supplied copies of custom headers are removed too. Field names are listed in [docs/FIELDS.md](docs/FIELDS.md). |
 | `headers.boolean_format` | string | `true_false` | Booleans as `true`/`false` (the Traefik plugin's format) or `1`/`0` with `one_zero` (the Nginx module's format). |
-| `headers.list_separator` | string | `,` | Separator for list values such as VPN provider names, 1 to 8 characters. |
+| `headers.list_separator` | string | `,` | Separator for VPN, proxy and residential proxy provider names, 1 to 8 characters. |
 | `headers.language` | string | `en` | Language of country, region, city, continent and currency names: `en`, `de`, `ru`, `ko`, `pt`, `ja`, `fa`, `fr`, `zh`, `es`, `cs` or `it`. Falls back to English where a translation is missing. |
 | `headers.max_value_length` | integer | `1024` | Maximum header value length in bytes, 16 to 8192. Longer values are cut on a UTF-8 character boundary. |
 
@@ -300,7 +300,7 @@ Header names are `X-IPGeo-` followed by the field name in title case, with commo
 - Booleans are `true`/`false` or `1`/`0`, set by `headers.boolean_format`, whatever the database stores.
 - Numbers keep the database's own text (`31.54972`), so values match the Nginx and Traefik integrations.
 - ASNs are written as `AS64500`. The `asn_number` field gives the bare number.
-- Lists are joined with `headers.list_separator`.
+- VPN, proxy and residential proxy provider names are joined with `headers.list_separator`. Languages, abuse emails and phone numbers, and ASN routes, peers, upstreams and downstreams are stored in the databases as one comma-separated text value, and are sent as stored.
 - Control characters, including CR and LF, are removed, and values are capped at `headers.max_value_length`, so database content can never inject headers.
 
 ### Spoofed header protection
