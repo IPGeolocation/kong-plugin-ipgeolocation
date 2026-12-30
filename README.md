@@ -33,7 +33,7 @@ Most Kong geolocation setups either call a remote API on every request or need a
 - One plugin, many databases. Location, Security, Company, ASN, Abuse Contact, Hosting and Residential Proxy all load through one list, and the plugin [layers them](#how-it-works).
 - Headers your backend can trust. The plugin removes every client-supplied `X-IPGeo-*` header before it adds its own.
 - Kong native. Global, Service and Route scopes, DB-less, PostgreSQL and hybrid mode, `KongPlugin` and `KongClusterPlugin`.
-- The same field names, header names and presets as the IPGeolocation.io [Nginx module](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module) and [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation), so a backend sees the same headers whichever gateway sits in front of it.
+- The same field names, header names and presets as the IPGeolocation.io [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation), so a backend sees the same headers behind either gateway. The [Nginx module](https://ipgeolocation.io/documentation/nginx-integration) gives most of the same data as `$ip_*` variables.
 
 ## How it works
 
@@ -208,7 +208,7 @@ Download the `.mmdb` files from your [IPGeolocation.io account](https://app.ipge
 | [ISP](https://ipgeolocation.io/geo-standard-databases.html) | `db-ip-isp.mmdb` or `db-ip-city-isp.mmdb` | ISP, ASN and connection type, with country or full location |
 | [IP Security](https://ipgeolocation.io/ip-security-database.html) | `db-ip-security.mmdb` | threat score, Tor, VPN, proxy, relay, residential proxy, bot, spam, attacker, cloud and corporate gateway flags, and proxy activity counts |
 | [IP Company](https://ipgeolocation.io/ip-company-database.html) | `db-ip-company.mmdb` | company or ISP name, domain and type |
-| [IP to ASN](https://ipgeolocation.io/ip-asn-database.html) | `db-ip-asn.mmdb` | AS number, name, organization, type and domain; the Extended tier adds RIR, allocation, routes and peers |
+| [IP to ASN](https://ipgeolocation.io/ip-asn-database.html) | `db-ip-asn.mmdb` | AS number, organization, country, type and domain; the Extended edition adds the AS name, RIR, allocation date and status, routes, peers, upstreams and downstreams |
 | [IP Abuse Contact](https://ipgeolocation.io/ip-abuse-contact-database.html) | `db-ip-abuse.mmdb` | abuse email, phone, address, route and country |
 | [Residential Proxy](https://ipgeolocation.io/residential-proxy-database.html) | `db-residential-proxy.mmdb` | residential proxy providers, last-seen date, and 7-day and 30-day proxy activity counts |
 | [IP Hosting](https://ipgeolocation.io/ip-hosting-database.html) | `db-ip-hosting.mmdb` | hosting provider name |
@@ -218,7 +218,7 @@ Combined products ship two files in one archive, for example City + Security as 
 Load only what you need. Fields from a database you did not load stay empty, so referencing them is safe. [docs/DATABASES.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/docs/DATABASES.md) lists every file, the products that ship it and the fields it provides. Tiers and bundles are on the [pricing page](https://ipgeolocation.io/db-pricing.html), and the [database documentation](https://ipgeolocation.io/documentation/databases.html) shows the full schemas.
 
 > [!TIP]
-> You can evaluate the plugin before buying anything. IPGeolocation.io offers sample databases that are real MMDB files covering part of the address space, so you can work through the whole [Quick start](#quick-start) with them. To read a file directly, use [mmdbio](https://github.com/IPGeolocation/mmdbio).
+> You can evaluate the plugin before buying anything. IPGeolocation.io offers sample databases that are real MMDB files covering part of the address space, so you can work through the whole [Quick start](#quick-start) with them. Download them from the [Geo Standard](https://ipgeolocation.io/geo-standard-databases.html), [Geo Advanced](https://ipgeolocation.io/geo-advance-databases.html) or [Security Pro](https://ipgeolocation.io/security-pro-databases.html) page. To read a file directly, use [mmdbio](https://ipgeolocation.io/cli/mmdbio).
 
 ## Configuration reference
 
@@ -290,9 +290,9 @@ Header names are `X-IPGeo-` followed by the field name in title case, with commo
 | `none` | none. Use `headers.custom`, or only enforce the policy. |
 | `minimal` | `X-IPGeo-Country-Code`, `X-IPGeo-City-Name`, `X-IPGeo-ASN` |
 | `standard` | country code and name, continent code, state code, city, zip code, latitude, longitude, time zone, ASN, organization name, threat score, `X-IPGeo-Is-VPN`, `X-IPGeo-Is-Proxy`, `X-IPGeo-Is-Tor` |
-| `full` | all 81 bounded fields plus `X-IPGeo-IP`, the address that was looked up |
+| `full` | all 84 bounded fields plus `X-IPGeo-IP`, the address that was looked up |
 
-`full` leaves out the ASN routing lists (`asn_routes`, `asn_peers`, `asn_upstreams`, `asn_downstreams`), which can hold thousands of entries. Map them with `headers.custom` if you need them. All 85 fields, their headers and the database paths they are read from are in [docs/FIELDS.md](docs/FIELDS.md).
+`full` leaves out the ASN routing lists (`asn_routes`, `asn_peers`, `asn_upstreams`, `asn_downstreams`), which can hold thousands of entries. Map them with `headers.custom` if you need them. All 88 fields, their headers and the database paths they are read from are in [docs/FIELDS.md](docs/FIELDS.md).
 
 ### How values are formatted
 
@@ -447,7 +447,7 @@ Each log entry then has an `ipgeolocation` object with the country, city, ASN, t
 
 ## Keeping databases up to date
 
-IPGeolocation.io updates its databases daily. [`examples/updater/ipgeolocation-update.sh`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/updater/ipgeolocation-update.sh) downloads them, checks `checksum.txt`, optionally checks IPGeolocation.io's signature with their public key, validates each file and installs it. Give it the download links through the `IPGEO_URLS` environment variable from a secret. It never writes the links' query strings, which hold your API key, to its log.
+IPGeolocation.io rebuilds its databases daily, and you can download a fresh copy daily, weekly, or monthly, depending on your plan. [`examples/updater/ipgeolocation-update.sh`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/updater/ipgeolocation-update.sh) downloads them, checks `checksum.txt`, optionally checks IPGeolocation.io's signature with their public key, validates each file and installs it. Give it the download links through the `IPGEO_URLS` environment variable from a secret. It never writes the links' query strings, which hold your API key, to its log.
 
 > [!IMPORTANT]
 > Replace a database file atomically, never edit it in place. Download to a temporary file in the same directory, check it, then rename it over the old file. Truncating or rewriting a file that Kong has mapped can serve torn data or crash workers with `SIGBUS`. The updater script does this for you, and the plugin logs a warning when it sees a file modified in place.
@@ -507,7 +507,7 @@ Opening 305 MiB of databases added 1.2 MiB of resident memory. Pages are read on
 
 **Every request gets the same location.** Same cause: Kong sees the load balancer and not the client.
 
-**One header is missing.** The databases you loaded have no value for that field, or the value is empty for that address. [docs/DATABASES.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/docs/DATABASES.md) lists the fields of every database file. To inspect a record directly, use [mmdbio](https://github.com/IPGeolocation/mmdbio).
+**One header is missing.** The databases you loaded have no value for that field, or the value is empty for that address. [docs/DATABASES.md](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/docs/DATABASES.md) lists the fields of every database file. To inspect a record directly, use [mmdbio](https://ipgeolocation.io/cli/mmdbio).
 
 **An updated database is not used.** Refresh is off by default. Run `kong reload`, or set `database_refresh_interval`.
 
@@ -578,7 +578,7 @@ Yes. IPGeolocation.io databases cover both address families, and the plugin look
 
 <details>
 <summary><strong>Can I use the same databases with Nginx and Traefik?</strong></summary>
-Yes. The [Nginx module](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module) and the [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation) read the same files and use the same field names, header names and presets. The Kong plugin always strips the whole `X-IPGeo-` namespace, always takes the client address from Kong's trusted proxy handling, and leaves the long ASN routing lists out of the `full` preset. Dry run, exemptions, a configurable status code and message, and log integration are Kong additions.
+Yes. The [Nginx module](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module) and the [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation) read the same files. The Traefik plugin also uses the same field names, header names and presets. The Nginx module sets `$ip_*` variables, a few of its names differ, and it has no presets. The Kong plugin always strips the whole `X-IPGeo-` namespace, always takes the client address from Kong's trusted proxy handling, and leaves the long ASN routing lists out of the `full` preset. Dry run, exemptions, a configurable status code and message, and log integration are Kong additions.
 </details>
 
 ## Development
@@ -597,8 +597,9 @@ python3 spec/e2e/e2e.py          # a real Kong (kong and resty on PATH), end to 
 IPGeolocation.io tools:
 
 - [Nginx module](https://github.com/IPGeolocation/ngx_http_ipgeolocation_module), the same databases as native nginx variables ([documentation](https://ipgeolocation.io/documentation/nginx-integration))
-- [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation), the same databases as a Traefik middleware
-- [mmdbio](https://github.com/IPGeolocation/mmdbio), a command-line tool for reading and inspecting MMDB files
+- [Traefik plugin](https://github.com/IPGeolocation/traefik-plugin-ipgeolocation), the same databases as a Traefik middleware ([documentation](https://ipgeolocation.io/documentation/traefik-integration))
+- [Apache guide](https://ipgeolocation.io/documentation/apache-integration), the same databases as Apache variables for logs, headers, and access rules
+- [mmdbio](https://ipgeolocation.io/cli/mmdbio), a command-line tool for reading and inspecting MMDB files
 - [IPGeolocation.io CLI](https://github.com/IPGeolocation/cli), IP intelligence from your terminal and shell scripts
 - [Integration guides](https://github.com/IPGeolocation/ipgeolocation-guides), setup guides for every integration
 - [All repositories](https://github.com/IPGeolocation)
