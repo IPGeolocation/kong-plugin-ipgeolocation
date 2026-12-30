@@ -447,7 +447,7 @@ Each log entry then has an `ipgeolocation` object with the country, city, ASN, t
 
 ## Keeping databases up to date
 
-IPGeolocation.io rebuilds its databases daily, and you can download a fresh copy daily, weekly, or monthly, depending on your plan. [`examples/updater/ipgeolocation-update.sh`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/updater/ipgeolocation-update.sh) downloads them, checks `checksum.txt`, optionally checks IPGeolocation.io's signature with their public key, validates each file and installs it. Give it the download links through the `IPGEO_URLS` environment variable from a secret. It never writes the links' query strings, which hold your API key, to its log.
+IPGeolocation.io rebuilds its databases daily, and you can download a fresh copy daily, weekly, or monthly, depending on your plan. [`examples/updater/ipgeolocation-update.sh`](https://github.com/IPGeolocation/kong-plugin-ipgeolocation/blob/main/examples/updater/ipgeolocation-update.sh) downloads them, checks `checksum.txt`, checks IPGeolocation.io's signature when you give it our public key and the signature links (recommended), validates each file and installs it. Give it the download links through the `IPGEO_URLS` environment variable from a secret. It never writes the links' query strings, which hold your API key, to its log.
 
 > [!IMPORTANT]
 > Replace a database file atomically, never edit it in place. Download to a temporary file in the same directory, check it, then rename it over the old file. Truncating or rewriting a file that Kong has mapped can serve torn data or crash workers with `SIGBUS`. The updater script does this for you, and the plugin logs a warning when it sees a file modified in place.
