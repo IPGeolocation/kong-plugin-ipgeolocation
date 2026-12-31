@@ -17,12 +17,12 @@ docs/                         reference documentation
 | Module | Responsibility |
 |---|---|
 | `mmdb.lua` | MaxMind DB reader: `open` (validate metadata, tree and separator), `lookup` (search tree), `extract` (single-pass projection of the needed paths), `record` (full decode, for tools and tests), `close`. Bounds-checked on every access; pointer, depth and work limits. |
-| `iputil.lua` | IP parsing (IPv4, every IPv6 notation, zone IDs), IPv4-mapped normalisation, private-address classification, CIDR matching. |
+| `iputil.lua` | IP parsing (IPv4, every IPv6 notation, zone IDs), IPv4-mapped normalization, private-address classification, CIDR matching. |
 | `fields.lua` | The field catalog: 85 fields with kinds and candidate paths, the presets, header naming. |
 | `plan.lua` | Compiles a configuration once into a plan: the fields to resolve, a trie of their paths, the header map, the compiled policy. Cached per configuration table. |
 | `resolver.lua` | Runs the lookups across databases and merges values into typed values and header strings. |
 | `policy.lua` | Compiles and evaluates the rules. |
-| `headers.lua` | Namespace stripping, sanitisation, header writing. |
+| `headers.lua` | Namespace stripping, sanitization, header writing. |
 | `registry.lua` | Per-worker database registry: loading, sharing, retry, validated refresh. |
 | `handler.lua` | Kong handler: `configure`, `rewrite`, `access`. |
 | `schema.lua` | Kong configuration schema. |
