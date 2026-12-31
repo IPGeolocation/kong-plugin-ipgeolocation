@@ -199,7 +199,7 @@ real_ip_recursive = on
 
 ## Getting the databases
 
-Download the `.mmdb` files from your [IPGeolocation.io account](https://app.ipgeolocation.io/signup) and point [`databases`](#configuration-reference) at them. Each database has a static download link that never changes, so the same link serves the first download and every update. The link contains your API key, so keep it in a secret and out of your Kong configuration.
+Download the `.mmdb` files from your [IPGeolocation.io dashboard](https://app.ipgeolocation.io/) and point [`databases`](#configuration-reference) at them. Each database has a static download link that never changes, so the same link serves the first download and every update. The link contains your API key, so keep it in a secret and out of your Kong configuration.
 
 | Database | File | What it adds |
 | --- | --- | --- |
